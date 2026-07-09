@@ -13,6 +13,9 @@ import MatchCard from './components/MatchCard';
 import CreateInviteForm from './components/CreateInviteForm';
 import PasscodeModal from './components/PasscodeModal';
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const apiUrl = (path: string) => `${API_BASE_URL}${path}`;
+
 export default function App() {
   // Application state
   const [matches, setMatches] = useState<Match[]>([]);
@@ -35,7 +38,7 @@ export default function App() {
   const fetchMatches = async () => {
     setError('');
     try {
-      const res = await fetch('/api/matches');
+      const res = await fetch(apiUrl('/api/matches'));
       if (!res.ok) throw new Error('Failed to fetch matches');
       const data = await res.json();
       setMatches(data);
@@ -60,7 +63,7 @@ export default function App() {
   // 1. Verify Passcode
   const handleVerifyPasscode = async (passcode: string): Promise<boolean> => {
     try {
-      const res = await fetch('/api/verify-passcode', {
+      const res = await fetch(apiUrl('/api/verify-passcode'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode })
@@ -89,7 +92,7 @@ export default function App() {
   // 2. RSVP
   const handleRsvp = async (matchId: string, playerName: string, status: 'yes' | 'no') => {
     try {
-      const res = await fetch(`/api/matches/${matchId}/rsvp`, {
+      const res = await fetch(apiUrl(`/api/matches/${matchId}/rsvp`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ playerName, status })
@@ -108,7 +111,7 @@ export default function App() {
   // 3. Delete RSVP (Manager)
   const handleDeleteRsvp = async (matchId: string, rsvpId: string) => {
     try {
-      const res = await fetch(`/api/matches/${matchId}/rsvp/${rsvpId}`, {
+      const res = await fetch(apiUrl(`/api/matches/${matchId}/rsvp/${rsvpId}`), {
         method: 'DELETE'
       });
       if (!res.ok) throw new Error('Failed to delete RSVP');
@@ -130,7 +133,7 @@ export default function App() {
     playerLimit: number;
     opponent?: string;
   }) => {
-    const res = await fetch('/api/matches', {
+    const res = await fetch(apiUrl('/api/matches'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(matchData)
@@ -145,7 +148,7 @@ export default function App() {
   // 5. Delete Match (Manager)
   const handleDeleteMatch = async (matchId: string) => {
     try {
-      const res = await fetch(`/api/matches/${matchId}`, {
+      const res = await fetch(apiUrl(`/api/matches/${matchId}`), {
         method: 'DELETE'
       });
       if (!res.ok) throw new Error('Failed to delete match');
@@ -159,7 +162,7 @@ export default function App() {
   // 6. Record/Update Scoreline (Manager)
   const handleUpdateScore = async (matchId: string, score: { ourScore: number; opponentScore: number }) => {
     try {
-      const res = await fetch(`/api/matches/${matchId}`, {
+      const res = await fetch(apiUrl(`/api/matches/${matchId}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -180,7 +183,7 @@ export default function App() {
   // 7. Update Player Limit (Manager)
   const handleUpdateLimit = async (matchId: string, playerLimit: number) => {
     try {
-      const res = await fetch(`/api/matches/${matchId}`, {
+      const res = await fetch(apiUrl(`/api/matches/${matchId}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ playerLimit })
@@ -208,7 +211,7 @@ export default function App() {
 
     setUpdatingPasscode(true);
     try {
-      const res = await fetch('/api/update-passcode', {
+      const res = await fetch(apiUrl('/api/update-passcode'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPasscode, newPasscode })

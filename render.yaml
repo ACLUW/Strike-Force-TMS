@@ -13,3 +13,5 @@ services:
         value: production
       - key: NODE_VERSION
         value: 22
+      - key: CLIENT_ORIGIN
+        value: https://acluw.github.io

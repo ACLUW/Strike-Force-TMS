@@ -12,6 +12,13 @@ import { Match, MatchType } from './types';
 import MatchCard from './components/MatchCard';
 import CreateInviteForm from './components/CreateInviteForm';
 import PasscodeModal from './components/PasscodeModal';
+import { demoFetch } from './demoApi';
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const apiUrl = (path: string) => `${API_BASE_URL}${path}`;
+const isDemoMode = !API_BASE_URL;
+const apiFetch = (path: string, init?: RequestInit) =>
+  isDemoMode ? demoFetch(path, init) : fetch(apiUrl(path), init);
 
 export default function App() {
   // Application state
@@ -35,7 +42,7 @@ export default function App() {
   const fetchMatches = async () => {
     setError('');
     try {
-      const res = await fetch('/api/matches');
+      const res = await apiFetch('/api/matches');
       if (!res.ok) throw new Error('Failed to fetch matches');
       const data = await res.json();
       setMatches(data);
@@ -60,7 +67,7 @@ export default function App() {
   // 1. Verify Passcode
   const handleVerifyPasscode = async (passcode: string): Promise<boolean> => {
     try {
-      const res = await fetch('/api/verify-passcode', {
+      const res = await apiFetch('/api/verify-passcode', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode })
@@ -89,7 +96,7 @@ export default function App() {
   // 2. RSVP
   const handleRsvp = async (matchId: string, playerName: string, status: 'yes' | 'no') => {
     try {
-      const res = await fetch(`/api/matches/${matchId}/rsvp`, {
+      const res = await apiFetch(`/api/matches/${matchId}/rsvp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ playerName, status })
@@ -108,7 +115,7 @@ export default function App() {
   // 3. Delete RSVP (Manager)
   const handleDeleteRsvp = async (matchId: string, rsvpId: string) => {
     try {
-      const res = await fetch(`/api/matches/${matchId}/rsvp/${rsvpId}`, {
+      const res = await apiFetch(`/api/matches/${matchId}/rsvp/${rsvpId}`, {
         method: 'DELETE'
       });
       if (!res.ok) throw new Error('Failed to delete RSVP');
@@ -130,7 +137,7 @@ export default function App() {
     playerLimit: number;
     opponent?: string;
   }) => {
-    const res = await fetch('/api/matches', {
+    const res = await apiFetch('/api/matches', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(matchData)
@@ -145,7 +152,7 @@ export default function App() {
   // 5. Delete Match (Manager)
   const handleDeleteMatch = async (matchId: string) => {
     try {
-      const res = await fetch(`/api/matches/${matchId}`, {
+      const res = await apiFetch(`/api/matches/${matchId}`, {
         method: 'DELETE'
       });
       if (!res.ok) throw new Error('Failed to delete match');
@@ -159,7 +166,7 @@ export default function App() {
   // 6. Record/Update Scoreline (Manager)
   const handleUpdateScore = async (matchId: string, score: { ourScore: number; opponentScore: number }) => {
     try {
-      const res = await fetch(`/api/matches/${matchId}`, {
+      const res = await apiFetch(`/api/matches/${matchId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -180,7 +187,7 @@ export default function App() {
   // 7. Update Player Limit (Manager)
   const handleUpdateLimit = async (matchId: string, playerLimit: number) => {
     try {
-      const res = await fetch(`/api/matches/${matchId}`, {
+      const res = await apiFetch(`/api/matches/${matchId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ playerLimit })
@@ -208,7 +215,7 @@ export default function App() {
 
     setUpdatingPasscode(true);
     try {
-      const res = await fetch('/api/update-passcode', {
+      const res = await apiFetch('/api/update-passcode', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPasscode, newPasscode })
@@ -279,6 +286,12 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      {isDemoMode && (
+        <div className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-center text-xs text-amber-200">
+          Interactive demo — changes are saved only in this browser.
+        </div>
+      )}
 
       {/* SUB-HEADER / MOTIVATION */}
       <div className="bg-gradient-to-b from-slate-900/60 to-transparent py-8 px-4 text-center border-b border-slate-900/40">

@@ -34,6 +34,7 @@ jobs:
         run: npm run build:client
         env:
           VITE_BASE_PATH: /Strike-Force-TMS/
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

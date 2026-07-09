@@ -120,6 +120,25 @@ The server listens on port `3000`.
 > [!IMPORTANT]
 > This is a full-stack application, so GitHub Pages alone cannot run it. GitHub hosts the public source code and this project page, while a platform that supports a persistent Node.js server is required for a live deployment.
 
+## Deploy to Render
+
+The repository includes a `render.yaml` Blueprint for a free Render web service.
+
+1. Sign in to [Render](https://dashboard.render.com/).
+2. Select **New** and then **Blueprint**.
+3. Connect this GitHub repository.
+4. Confirm the `strike-force-team-manager` service.
+5. Apply the Blueprint and wait for the first deployment to finish.
+
+Render will provide a public URL similar to:
+
+```text
+https://strike-force-team-manager.onrender.com
+```
+
+> [!WARNING]
+> Render's free web services use an ephemeral filesystem. Match changes and passcode updates stored in `matches_db.json` can be lost when the service restarts, spins down, or redeploys. Use a paid persistent disk or migrate the app to a managed database before relying on it for permanent team data.
+
 ## Data and Security Notes
 
 - Match data and the manager passcode are stored in `matches_db.json`.

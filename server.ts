@@ -5,10 +5,14 @@ import { createServer as createViteServer } from 'vite';
 import { Match, RSVP, MatchType, TeamData } from './src/types';
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const DB_FILE = path.join(process.cwd(), 'matches_db.json');
 
 app.use(express.json());
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
 
 // Helper to generate IDs
 const generateId = () => Math.random().toString(36).substring(2, 11);

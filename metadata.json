@@ -1,0 +1,6 @@
+{
+  "name": "Team Match and RSVP Tracker",
+  "description": "A simple tool for sports team managers to post match/training invites, track chronological player sign-ups with automated waitlisting, and log historic match scores.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
